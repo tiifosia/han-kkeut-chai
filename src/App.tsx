@@ -16,13 +16,27 @@ type ScreenState =
       roomCode: string;
       isCoordinator: boolean;
       mode: ClientMode;
-      brokerIdx?: number;
       requestedRole?: PlayerRole;
     };
 
 function readInitialScreen(): ScreenState {
   if (typeof window === 'undefined') return { view: 'home' };
   const params = new URLSearchParams(window.location.search);
+
+  const hostRoom = params.get('host');
+  if (hostRoom) {
+    const cleanHost = hostRoom.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (cleanHost) {
+      const modeParam = params.get('mode');
+      return {
+        view: 'online',
+        roomCode: cleanHost,
+        isCoordinator: true,
+        mode: modeParam === 'board' ? 'board' : 'player',
+      };
+    }
+  }
+
   const room = params.get('room');
   if (!room) return { view: 'home' };
 
@@ -30,14 +44,12 @@ function readInitialScreen(): ScreenState {
   if (!cleanRoom) return { view: 'home' };
 
   const roleParam = params.get('role');
-  const bParam = params.get('b');
   return {
     view: 'online',
     roomCode: cleanRoom,
     isCoordinator: false,
     mode: 'player',
     requestedRole: roleParam === 'A' || roleParam === 'B' ? roleParam : undefined,
-    brokerIdx: bParam !== null && !Number.isNaN(Number(bParam)) ? Number(bParam) : undefined,
   };
 }
 
@@ -63,7 +75,8 @@ export function App() {
   const handleCreateRoom = (mode: ClientMode) => {
     playTap();
     const roomCode = generateRoomCode(5);
-    clearUrlParams();
+    const modeQuery = mode === 'board' ? '&mode=board' : '';
+    window.history.replaceState({}, '', `${window.location.pathname}?host=${roomCode}${modeQuery}`);
     setScreen({
       view: 'online',
       roomCode,
@@ -75,13 +88,14 @@ export function App() {
   const handleJoinDetected = (parsed: ParsedJoinParams) => {
     playTap();
     setShowScanner(false);
+    const roleQuery = parsed.role ? `&role=${parsed.role}` : '';
+    window.history.replaceState({}, '', `${window.location.pathname}?room=${parsed.room}${roleQuery}`);
     setScreen({
       view: 'online',
       roomCode: parsed.room,
       isCoordinator: false,
       mode: 'player',
       requestedRole: parsed.role,
-      brokerIdx: parsed.brokerIdx,
     });
   };
 
@@ -213,7 +227,6 @@ export function App() {
           roomCode={screen.roomCode}
           isCoordinator={screen.isCoordinator}
           mode={screen.mode}
-          brokerIdx={screen.brokerIdx}
           requestedRole={screen.requestedRole}
           onExit={handleExitToHome}
           onOpenRules={() => setShowRules(true)}

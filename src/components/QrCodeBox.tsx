@@ -28,9 +28,9 @@ export function QrCodeBox({
     let active = true;
     QRCode.toDataURL(url, {
       width: size * 2,
-      margin: 2,
+      margin: 3,
       color: {
-        dark: '#121214',
+        dark: '#000000',
         light: '#FFFFFF',
       },
       errorCorrectionLevel: 'M',

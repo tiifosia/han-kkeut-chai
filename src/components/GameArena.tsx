@@ -45,7 +45,6 @@ interface GameArenaProps {
   roomCode: string;
   isCoordinator: boolean;
   mode: ClientMode;
-  brokerIdx?: number;
   requestedRole?: PlayerRole;
   onExit: () => void;
   onOpenRules: () => void;
@@ -55,7 +54,6 @@ export function GameArena({
   roomCode,
   isCoordinator,
   mode,
-  brokerIdx,
   requestedRole,
   onExit,
   onOpenRules,
@@ -71,7 +69,7 @@ export function GameArena({
     B: false,
   });
   const [roomFull, setRoomFull] = useState(false);
-  const [activeBrokerIdx, setActiveBrokerIdx] = useState<number>(brokerIdx ?? 0);
+  const [slowJoin, setSlowJoin] = useState(false);
 
   const [selectedNum, setSelectedNum] = useState<number | null>(null);
   const [localCommittedKey, setLocalCommittedKey] = useState<string>('');
@@ -94,15 +92,11 @@ export function GameArena({
       roomCode,
       isCoordinator,
       mode,
-      brokerIdx,
       requestedRole,
       initialConfig: DEFAULT_CONFIG,
       callbacks: {
         onConnectionChange: (status) => {
           setConnStatus(status);
-          if (clientRef.current) {
-            setActiveBrokerIdx(clientRef.current.getBrokerIndex());
-          }
         },
         onAssignedRole: (assigned) => {
           setRole(assigned);
@@ -162,7 +156,16 @@ export function GameArena({
       client.destroy();
       clientRef.current = null;
     };
-  }, [roomCode, isCoordinator, mode, brokerIdx, requestedRole]);
+  }, [roomCode, isCoordinator, mode, requestedRole]);
+
+  useEffect(() => {
+    if (role !== null) {
+      setSlowJoin(false);
+      return;
+    }
+    const t = window.setTimeout(() => setSlowJoin(true), 6000);
+    return () => window.clearTimeout(t);
+  }, [role]);
 
   useEffect(() => {
     if (gameState.phase === 'game_end' && (role === 'BOARD' || role === gameState.winner)) {
@@ -180,20 +183,14 @@ export function GameArena({
     return `${window.location.origin}${window.location.pathname}`;
   }, []);
 
-  const joinUrlGeneral = useMemo(() => {
-    const bParam = activeBrokerIdx > 0 ? `&b=${activeBrokerIdx}` : '';
-    return `${baseUrl}?room=${roomCode}${bParam}`;
-  }, [baseUrl, roomCode, activeBrokerIdx]);
+  const isLocalhost = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  }, []);
 
-  const joinUrlA = useMemo(() => {
-    const bParam = activeBrokerIdx > 0 ? `&b=${activeBrokerIdx}` : '';
-    return `${baseUrl}?room=${roomCode}&role=A${bParam}`;
-  }, [baseUrl, roomCode, activeBrokerIdx]);
-
-  const joinUrlB = useMemo(() => {
-    const bParam = activeBrokerIdx > 0 ? `&b=${activeBrokerIdx}` : '';
-    return `${baseUrl}?room=${roomCode}&role=B${bParam}`;
-  }, [baseUrl, roomCode, activeBrokerIdx]);
+  const joinUrlGeneral = useMemo(() => `${baseUrl}?room=${roomCode}`, [baseUrl, roomCode]);
+  const joinUrlA = useMemo(() => `${baseUrl}?room=${roomCode}&role=A`, [baseUrl, roomCode]);
+  const joinUrlB = useMemo(() => `${baseUrl}?room=${roomCode}&role=B`, [baseUrl, roomCode]);
 
   const spec = getPresetSpec(gameState.config.preset);
   const currentRoundKey = `${gameState.currentSet}:${gameState.currentRound}`;
@@ -339,10 +336,30 @@ export function GameArena({
 
       {/* Joining Spinner */}
       {role === null && (
-        <div className="flex flex-1 flex-col items-center justify-center text-center">
+        <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-white/10 border-t-[#C4B9FF]" />
           <p className="mt-4 text-base font-bold text-white">방 {roomCode}에 접속 중...</p>
-          <p className="mt-1 text-xs text-zinc-400">잠시만 기다려 주세요</p>
+          <p className="mt-1 text-xs text-zinc-400">
+            {connStatus === 'connected' ? '방장 응답을 기다리는 중입니다' : '실시간 서버에 연결하는 중입니다'}
+          </p>
+          {slowJoin && (
+            <div className="mt-5 w-full max-w-xs space-y-2.5 rounded-2xl border border-white/10 bg-[#1B1B1F] p-4">
+              <p className="text-xs leading-relaxed text-zinc-300">
+                연결이 지연되고 있습니다. 방장 화면이 열려 있는지 확인한 뒤 다시 시도해 주세요.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  playTap();
+                  setSlowJoin(false);
+                  clientRef.current?.retryConnect();
+                }}
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#C4B9FF] py-2.5 text-xs font-extrabold text-[#121214]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> 다시 연결하기
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -410,6 +427,11 @@ export function GameArena({
                 subtitle="카메라 앱으로 스캔하거나 링크를 공유하세요"
                 size={210}
               />
+              {isLocalhost && (
+                <p className="rounded-2xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-2.5 text-center text-xs text-amber-200">
+                  현재 localhost 주소입니다. 다른 휴대폰으로 QR 접속하려면 배포 주소(tiifosia.github.io)에서 열어 주세요.
+                </p>
+              )}
             </div>
           )}
 

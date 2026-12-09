@@ -15,7 +15,7 @@ export function parseJoinInput(raw: string): ParsedJoinParams | null {
 
   try {
     const url = new URL(trimmed);
-    const room = url.searchParams.get('room');
+    const room = url.searchParams.get('room') || url.searchParams.get('host');
     if (room) {
       const roleParam = url.searchParams.get('role');
       const bParam = url.searchParams.get('b');
@@ -83,7 +83,7 @@ export function QrScannerModal({ onClose, onDetected }: QrScannerModalProps) {
               ctx.drawImage(v, 0, 0, c.width, c.height);
               const imgData = ctx.getImageData(0, 0, c.width, c.height);
               const code = jsQR(imgData.data, imgData.width, imgData.height, {
-                inversionAttempts: 'dontInvert',
+                inversionAttempts: 'attemptBoth',
               });
               if (code && code.data) {
                 const parsed = parseJoinInput(code.data);
