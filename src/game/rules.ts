@@ -151,7 +151,10 @@ export function evaluateRound(
     };
   }
 
-  if (diff === 1) {
+  const isOneAndSix =
+    (choiceA === 1 && choiceB === 6) || (choiceA === 6 && choiceB === 1);
+
+  if (diff === 1 || isOneAndSix) {
     const sum = choiceA + choiceB;
     const winner: PlayerRole = choiceA < choiceB ? 'A' : 'B';
     return {

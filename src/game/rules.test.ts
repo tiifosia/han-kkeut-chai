@@ -38,6 +38,26 @@ describe('한 끗 차이 rules engine', () => {
     expect(res2.pointsA).toBe(11);
   });
 
+  it('scores 1 vs 6 (and 6 vs 1) as 한 끗 차이: smaller number (1) wins +7 points', () => {
+    const res1 = evaluateRound(1, 6, 1, 1, false);
+    expect(res1.outcome).toBe('one_diff');
+    expect(res1.winner).toBe('A');
+    expect(res1.pointsA).toBe(7);
+    expect(res1.pointsB).toBe(0);
+
+    const res2 = evaluateRound(6, 1, 1, 2, false);
+    expect(res2.outcome).toBe('one_diff');
+    expect(res2.winner).toBe('B');
+    expect(res2.pointsA).toBe(0);
+    expect(res2.pointsB).toBe(7);
+
+    // Other >=2 differences remain high-number wins
+    const res3 = evaluateRound(1, 5, 1, 3, false);
+    expect(res3.outcome).toBe('high');
+    expect(res3.winner).toBe('B');
+    expect(res3.pointsB).toBe(5);
+  });
+
   it('matches the PDF example set (page 5: A=17, B=10, hidden=1)', () => {
     let state = createInitialGameState(
       { preset: 'standard', totalSets: 2, memoryMode: false },

@@ -10,6 +10,7 @@ const ONE_DIFF_TABLE = [
   { pair: '3 · 4', pts: '+7' },
   { pair: '4 · 5', pts: '+9' },
   { pair: '5 · 6', pts: '+11' },
+  { pair: '1 · 6', pts: '+7' },
 ];
 
 export function RulebookModal({ onClose }: RulebookModalProps) {
@@ -41,7 +42,7 @@ export function RulebookModal({ onClose }: RulebookModalProps) {
               <span className="text-[#C4B9FF]">딱 하나만 크면, 진다.</span>
             </p>
             <p className="mt-2 text-xs text-zinc-400">
-              1부터 6 중 하나를 몰래 골라 동시에 공개합니다. 큰 숫자가 점수를 가져가지만, 딱 1 차이로 크면 작은 숫자를 낸 쪽이 두 숫자의 합을 가져갑니다!
+              1부터 6 중 하나를 몰래 골라 동시에 공개합니다. 큰 숫자가 점수를 가져가지만, 차이가 1이거나 1과 6이 만나면(한 끗 차이) 작은 숫자를 낸 쪽이 두 숫자의 합을 가져갑니다!
             </p>
           </div>
 
@@ -79,8 +80,8 @@ export function RulebookModal({ onClose }: RulebookModalProps) {
                   <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#C4B9FF] text-[#121214]">5</span>
                 </div>
                 <div className="text-right">
-                  <div className="font-bold text-[#C4B9FF]">딱 1 차이 · 한 끗 차이!</div>
-                  <div className="text-xs text-zinc-200">작은 숫자가 두 수의 합 (+11점)</div>
+                  <div className="font-bold text-[#C4B9FF]">딱 1 차이 · 1과 6 · 한 끗 차이!</div>
+                  <div className="text-xs text-zinc-200">작은 숫자가 두 수의 합 (5 vs 6 +11점, 1 vs 6 +7점)</div>
                 </div>
               </div>
             </div>
@@ -88,7 +89,7 @@ export function RulebookModal({ onClose }: RulebookModalProps) {
 
           <section>
             <h3 className="mb-2 text-sm font-bold text-white">한 끗 차이 점수표 (작은 수 승리)</h3>
-            <div className="grid grid-cols-5 gap-1.5 text-center">
+            <div className="grid grid-cols-3 gap-1.5 text-center sm:grid-cols-6">
               {ONE_DIFF_TABLE.map((row) => (
                 <div
                   key={row.pair}

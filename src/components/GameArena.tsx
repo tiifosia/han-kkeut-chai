@@ -637,7 +637,9 @@ export function GameArena({
                   {gameState.lastRoundResult.outcome === 'one_diff' && (
                     <div>
                       <span className="inline-block rounded-full bg-[#C4B9FF] px-4 py-1 text-xs font-extrabold text-[#121214]">
-                        딱 1 차이 · 한 끗 차이!
+                        {Math.abs(gameState.lastRoundResult.choiceA - gameState.lastRoundResult.choiceB) === 1
+                          ? '딱 1 차이 · 한 끗 차이!'
+                          : '1과 6 · 한 끗 차이!'}
                       </span>
                       <p className="mt-2 text-sm font-bold text-zinc-200">
                         작은 숫자를 낸{' '}

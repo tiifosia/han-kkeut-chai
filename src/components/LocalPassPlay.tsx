@@ -292,7 +292,9 @@ export function LocalPassPlay({ onExit, onOpenRules }: LocalPassPlayProps) {
             <div className="text-center">
               {state.lastRoundResult.outcome === 'one_diff' && (
                 <span className="inline-block rounded-full bg-[#C4B9FF] px-3.5 py-1 text-xs font-extrabold text-[#121214]">
-                  딱 1 차이 · 한 끗 차이!
+                  {Math.abs(state.lastRoundResult.choiceA - state.lastRoundResult.choiceB) === 1
+                    ? '딱 1 차이 · 한 끗 차이!'
+                    : '1과 6 · 한 끗 차이!'}
                 </span>
               )}
               {state.lastRoundResult.outcome === 'high' && (
